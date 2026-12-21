@@ -17,6 +17,8 @@ To install the Alerta CLI tool run::
 
     $ pip install alerta
 
+Requires Python 3.11 or higher. Release 8.5 and earlier support Python 3.8 to 3.10.
+
 Configuration
 -------------
 
