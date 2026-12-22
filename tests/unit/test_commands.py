@@ -180,6 +180,8 @@ class CommandsTestCase(unittest.TestCase):
 
         history = m.request_history
         data = history[1].json()
+        self.assertEqual(data['event'], 'HeartbeatFail')
+        self.assertEqual(data['value'], 'last seen 2020-03-10 20:25:54 UTC')
         self.assertEqual(data['environment'], 'Infrastructure')
         self.assertEqual(data['severity'], 'major')
         self.assertEqual(data['service'], ['Internal'])
