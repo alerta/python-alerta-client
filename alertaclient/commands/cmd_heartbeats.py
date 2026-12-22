@@ -70,7 +70,7 @@ def cli(obj, alert, severity, timeout, purge):
                         correlate=['HeartbeatFail', 'HeartbeatSlow', 'HeartbeatOK'],
                         service=want_service,
                         group=want_group,
-                        value=f'{b.since}',
+                        value=f'last seen {b.receive_time:%Y-%m-%d %H:%M:%S} UTC',
                         text=f'Heartbeat not received in {b.timeout} seconds',
                         tags=b.tags,
                         attributes=b.attributes,
