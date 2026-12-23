@@ -7,6 +7,8 @@ from click.testing import CliRunner
 from alertaclient.api import Client
 from alertaclient.commands.cmd_heartbeat import cli as heartbeat_cmd
 from alertaclient.commands.cmd_heartbeats import cli as heartbeats_cmd
+from alertaclient.commands.cmd_me import cli as me_cmd
+from alertaclient.commands.cmd_user import cli as user_cmd
 from alertaclient.commands.cmd_whoami import cli as whoami_cmd
 from alertaclient.config import Config
 
@@ -216,3 +218,31 @@ class CommandsTestCase(unittest.TestCase):
         result = self.runner.invoke(whoami_cmd, ['-u'], obj=self.obj)
         self.assertIn('preferred_username  : admin@alerta.io', result.output)
         self.assertEqual(result.exit_code, 0)
+
+    @requests_mock.mock()
+    def test_me_cmd(self, m):
+        m.put('http://localhost:8080/user/me', json={'user': USER})
+        result = self.runner.invoke(me_cmd, ['--password', 'new-secret', '--current-password', 'old-secret'], obj=self.obj)
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(m.last_request.json(), {'password': 'new-secret', 'currentPassword': 'old-secret'})
+
+        result = self.runner.invoke(me_cmd, ['--text', 'on call'], obj=self.obj)
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(m.last_request.json(), {'text': 'on call'})
+
+    @requests_mock.mock()
+    def test_user_cmd_update(self, m):
+        m.put('http://localhost:8080/user/u1', json={'user': USER})
+        result = self.runner.invoke(user_cmd, ['--id', 'u1', '--text', 'on call'], obj=self.obj)
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(m.last_request.json(), {'text': 'on call'})
+
+        result = self.runner.invoke(user_cmd, ['--id', 'u1', '--role', 'ops', '--role', 'admin'], obj=self.obj)
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(m.last_request.json(), {'roles': ['ops', 'admin']})
+
+
+USER = {
+    'id': 'u1', 'name': 'Test User', 'email': 'test@example.com', 'status': 'active', 'roles': ['user'],
+    'text': '', 'attributes': {}, 'createTime': '2020-01-01T00:00:00.000Z',
+}
