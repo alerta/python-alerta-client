@@ -35,6 +35,10 @@ Query = list[tuple[str, str]]
 logger = logging.getLogger('alerta.client')
 
 
+def without_none(data: JSON) -> JSON:
+    return {k: v for k, v in data.items() if v is not None}
+
+
 class Client:
 
     DEFAULT_ENDPOINT = 'http://localhost:8080'
@@ -226,7 +230,7 @@ class Client:
             'text': kwargs.get('text'),
         }
 
-        r = self.http.put(f'/blackout/{id}', data)
+        r = self.http.put(f'/blackout/{id}', without_none(data))
         return Blackout.parse(r['blackout'])
 
     def delete_blackout(self, id: str) -> JSON:
@@ -253,7 +257,7 @@ class Client:
             'match': kwargs.get('match'),
             'customer': kwargs.get('customer')
         }
-        r = self.http.put(f'/customer/{id}', data)
+        r = self.http.put(f'/customer/{id}', without_none(data))
         return Customer.parse(r['customer'])
 
     def delete_customer(self, id: str) -> JSON:
@@ -310,7 +314,7 @@ class Client:
             'expireTime': kwargs.get('expireTime'),
             'customer': kwargs.get('customer')
         }
-        r = self.http.put(f'/key/{id}', data)
+        r = self.http.put(f'/key/{id}', without_none(data))
         return ApiKey.parse(r['key'])
 
     def delete_key(self, id: str) -> JSON:
@@ -337,7 +341,7 @@ class Client:
             'match': kwargs.get('match'),  # role
             'scopes': kwargs.get('scopes')
         }
-        r = self.http.put(f'/perm/{id}', data)
+        r = self.http.put(f'/perm/{id}', without_none(data))
         return Permission.parse(r['permission'])
 
     def delete_perm(self, id: str) -> JSON:
@@ -396,12 +400,12 @@ class Client:
             'email': kwargs.get('email'),
             'password': kwargs.get('password'),
             'status': kwargs.get('status'),
-            'roles': kwargs.get('roles', None) or list(),
-            'attributes': kwargs.get('attributes', None) or dict(),
+            'roles': kwargs.get('roles'),
+            'attributes': kwargs.get('attributes'),
             'text': kwargs.get('text'),
             'email_verified': kwargs.get('email_verified')
         }
-        r = self.http.put(f'/user/{id}', data)
+        r = self.http.put(f'/user/{id}', without_none(data))
         return User.parse(r['user'])
 
     def update_me(self, **kwargs) -> User:
@@ -409,11 +413,12 @@ class Client:
             'name': kwargs.get('name'),
             'email': kwargs.get('email'),
             'password': kwargs.get('password'),
+            'currentPassword': kwargs.get('current_password'),
             'status': kwargs.get('status'),
-            'attributes': kwargs.get('attributes', None) or dict(),
+            'attributes': kwargs.get('attributes'),
             'text': kwargs.get('text')
         }
-        r = self.http.put('/user/me', data)
+        r = self.http.put('/user/me', without_none(data))
         return User.parse(r['user'])
 
     def update_user_attributes(self, id: str, attributes: dict[str, Any]) -> JSON:
@@ -482,7 +487,7 @@ class Client:
             'name': kwargs.get('name'),
             'text': kwargs.get('text')
         }
-        r = self.http.put(f'/group/{id}', data)
+        r = self.http.put(f'/group/{id}', without_none(data))
         return Group.parse(r['group'])
 
     def add_user_to_group(self, group_id: str, user_id: str) -> JSON:

@@ -559,3 +559,47 @@ class ClientSearchTestCase(unittest.TestCase):
         m.get('http://localhost:8080/alerts/top10/standing', json={'top10': []})
         result = self.client.get_top10_standing()
         self.assertEqual(result, [])
+
+
+class ClientUpdateTestCase(unittest.TestCase):
+
+    user = {
+        'id': 'u1', 'name': 'Test User', 'email': 'test@example.com', 'status': 'active', 'roles': ['user'],
+        'text': '', 'attributes': {}, 'createTime': '2020-01-01T00:00:00.000Z',
+    }
+
+    def setUp(self):
+        self.client = Client()
+
+    @requests_mock.mock()
+    def test_update_me_sends_only_given_fields(self, m):
+        m.put('http://localhost:8080/user/me', json={'user': self.user})
+        self.client.update_me(password='new-secret', current_password='old-secret')
+        self.assertEqual(m.last_request.json(), {'password': 'new-secret', 'currentPassword': 'old-secret'})
+
+    @requests_mock.mock()
+    def test_update_user_sends_only_given_fields(self, m):
+        m.put('http://localhost:8080/user/u1', json={'user': self.user})
+        self.client.update_user('u1', text='on call')
+        self.assertEqual(m.last_request.json(), {'text': 'on call'})
+
+        self.client.update_user('u1', roles=[], email_verified=False)
+        self.assertEqual(m.last_request.json(), {'roles': [], 'email_verified': False})
+
+    @requests_mock.mock()
+    def test_update_key_sends_only_given_fields(self, m):
+        m.put('http://localhost:8080/key/k1', json={'key': {
+            'id': 'k1', 'key': 'demo-key', 'user': 'admin', 'scopes': ['read'], 'text': 'ci',
+            'expireTime': '2021-01-01T00:00:00.000Z',
+        }})
+        self.client.update_key('k1', text='ci')
+        self.assertEqual(m.last_request.json(), {'text': 'ci'})
+
+    @requests_mock.mock()
+    def test_update_blackout_sends_only_given_fields(self, m):
+        m.put('http://localhost:8080/blackout/b1', json={'blackout': {
+            'id': 'b1', 'environment': 'Production', 'service': ['Web'], 'tags': [],
+            'startTime': '2020-01-01T00:00:00.000Z', 'endTime': '2020-01-01T02:00:00.000Z', 'duration': 7200,
+        }})
+        self.client.update_blackout('b1', endTime='2020-01-01T02:00:00.000Z')
+        self.assertEqual(m.last_request.json(), {'endTime': '2020-01-01T02:00:00.000Z'})

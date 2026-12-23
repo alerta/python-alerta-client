@@ -53,7 +53,7 @@ def cli(obj, id, name, email, password, status, roles, text, email_verified, gro
             try:
                 user = client.update_user(
                     id, name=name, email=email, password=password, status=status,
-                    roles=roles, attributes=None, text=text, email_verified=email_verified
+                    roles=list(roles) or None, text=text, email_verified=email_verified
                 )
             except Exception as e:
                 click.echo(f'ERROR: {e}', err=True)
